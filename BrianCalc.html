@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brian Calculator</title>
+  <style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background: #1e1e1e;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+
+  .calculator {
+    background: #222;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 400px; /* Limits max width on larger screens */
+  }
+
+  .display {
+    width: 100%;
+    height: 60px;
+    font-size: 1.8em;
+    text-align: right;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    background: #000;
+    color: #0f0;
+    margin-bottom: 15px;
+  }
+
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-gap: 10px;
+  }
+
+  button {
+    padding: 18px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #333;
+    color: white;
+    transition: 0.2s;
+  }
+
+  button:hover {
+    background: #555;
+  }
+
+  .operator {
+    background: #ff9500;
+  }
+
+  .operator:hover {
+    background: #e08900;
+  }
+
+  .equal {
+    background: #28a745;
+    grid-column: span 1;
+  }
+
+  .equal:hover {
+    background: #218838;
+  }
+
+  .func {
+    background: #007bff;
+  }
+
+  .func:hover {
+    background: #0069d9;
+  }
+
+  /* 📱 Make it look good on smaller phones */
+  @media (max-width: 500px) {
+    .buttons {
+      grid-template-columns: repeat(5, 1fr);
+      grid-gap: 8px;
+    }
+
+    button {
+      padding: 15px;
+      font-size: 1em;
+    }
+
+    .display {
+      font-size: 1.5em;
+    }
+  }
+  #matrix, #particles-js {
+
+      position: absolute;
+
+      top: 0;
+
+      left: 0;
+
+      width: 100%;
+
+      height: 100%;
+
+      z-index: -2;
+
+    }
+
+    #particles-js {
+
+      z-index: -1;
+
+    }
+
+
+</style>
+
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <div id="particles-js"></div>
+  <div class="calculator">
+    <input type="text" id="display" class="display" disabled>
+    <div class="buttons">
+      <button onclick="clearDisplay()">AC</button>
+      <button onclick="deleteLast()">DEL</button>
+      <button onclick="append('(')">(</button>
+      <button onclick="append(')')">)</button>
+      <button class="operator" onclick="append('/')">÷</button>
+
+      <button class="func" onclick="append('sin(')">sin</button>
+      <button class="func" onclick="append('cos(')">cos</button>
+      <button class="func" onclick="append('tan(')">tan</button>
+      <button class="func" onclick="append('log(')">log</button>
+      <button class="operator" onclick="append('*')">x</button>
+
+      <button onclick="append('7')">7</button>
+      <button onclick="append('8')">8</button>
+      <button onclick="append('9')">9</button>
+      <button class="func" onclick="append('√')">√</button>
+      <button class="operator" onclick="append('-')">−</button>
+
+      <button onclick="append('4')">4</button>
+      <button onclick="append('5')">5</button>
+      <button onclick="append('6')">6</button>
+      <button class="func" onclick="square()">x²</button>
+      <button class="operator" onclick="append('+')">+</button>
+
+      <button onclick="append('1')">1</button>
+      <button onclick="append('2')">2</button>
+      <button onclick="append('3')">3</button>
+      <button class="func" onclick="append('π')">π</button>
+      <button class="func" onclick="append('e')">e</button>
+
+      <button onclick="append('0')">0</button>
+      <button onclick="append('.')">.</button>
+      <button onclick="append('00')">00</button>
+      <button class="func" onclick="append('%')">%</button>
+      <button class="equal" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <script>
+const canvas = document.getElementById("matrix");
+
+    const ctx = canvas.getContext("2d");
+
+    canvas.height = window.innerHeight;
+
+    canvas.width = window.innerWidth;
+
+    const letters = "001";
+
+    const fontSize = 18;
+
+    const columns = canvas.height / fontSize;
+
+    const drops = [];
+
+    for (let x = 0; x < columns; x++) drops[x] = 1;
+
+    function draw() {
+
+      ctx.fillStyle = "rgba(20, 0, 0, 0.05)";
+
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#0f0";
+
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+
+        const text = letters.charAt(Math.floor(Math.random() * letters.length));
+
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+
+          drops[i] = 0;
+
+        }
+
+        drops[i]++;
+
+      }
+
+    }
+
+    setInterval(draw, 33);
+
+
+
+
+  const display = document.getElementById("display");
+
+  // Display only simple math symbols
+  function append(value) {
+    display.value += value;
+  }
+
+  function clearDisplay() {
+    display.value = "";
+  }
+
+  function deleteLast() {
+    display.value = display.value.slice(0, -1);
+  }
+
+  function square() {
+    try {
+      display.value = Math.pow(eval(parseMath(display.value)), 2);
+    } catch {
+      display.value = "Error";
+    }
+  }
+
+  function calculate() {
+    try {
+      // Convert display text (sin, cos, etc.) to JavaScript Math functions
+      let expression = parseMath(display.value);
+      display.value = eval(expression);
+    } catch {
+      display.value = "Error";
+    }
+  }
+
+  // Convert user-friendly text to JavaScript functions
+  function parseMath(expr) {
+    return expr
+      .replace(/sin\(/g, "Math.sin(")
+      .replace(/cos\(/g, "Math.cos(")
+      .replace(/tan\(/g, "Math.tan(")
+      .replace(/log\(/g, "Math.log10(")
+      .replace(/√\(/g, "Math.sqrt(")
+      .replace(/π/g, "Math.PI")
+      .replace(/e/g, "Math.E");
+  }
+</script>
+
+</body>
+</html>
